@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Typecheck, Lint, Build & Proxy Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            server/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm --prefix server ci
+          npm --prefix frontend ci
+
+      - name: Run typecheck, lint, and build
+        run: npm run validate
+
+      - name: Smoke test GTFS-RT proxy endpoints (mock mode)
+        run: |
+          npm --prefix server start &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:3001/api/health >/dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+          curl -fsS http://localhost:3001/api/health | grep -q '"status":"ok"'
+          curl -fsS 'http://localhost:3001/api/arrivals?mock=true' | grep -q '"23 ST - 8 AV"'
+
+  conventional-commits:
+    name: Enforce Conventional Commits
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Validate PR title
+        uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            build
+            chore
+            ci
+            docs
+            feat
+            fix
+            perf
+            refactor
+            revert
+            style
+            test
+          requireScope: false
+
+      - name: Checkout full history for commit check
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate PR commit messages
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          TMP_FILE=$(mktemp)
+          trap 'rm -f "$TMP_FILE"' EXIT
+          while IFS= read -r SUBJECT; do
+            printf '%s\n' "$SUBJECT" > "$TMP_FILE"
+            bash .githooks/commit-msg "$TMP_FILE"
+          done < <(git log --format=%s "${BASE_SHA}..${HEAD_SHA}")

@@ -1,0 +1,20 @@
+name: Feature Request
+description: Propose a new feature or enhancement
+title: "feat: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Goal
+      description: What problem does this solve or what capability does it add?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Design
+      description: Describe the UI, API, or GTFS-RT feed changes.
+    validations:
+      required: true
