@@ -1,0 +1,20 @@
+{
+  "name": "nyc-subway-led-sign",
+  "private": true,
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Chelsea 23rd St NYC subway PA/CIS LED matrix sign & MTA GTFS-RT proxy",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "setup": "npm --prefix server install && npm --prefix frontend install && npm run prepare",
+    "dev:server": "npm --prefix server run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix frontend run typecheck",
+    "lint": "npm --prefix frontend run lint",
+    "build": "npm --prefix frontend run build",
+    "validate": "npm run typecheck && npm run lint && npm run build"
+  }
+}

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BRANCH=$(git branch --show-current || true)
+if [[ "$BRANCH" == "main" || "$BRANCH" == "master" ]]; then
+  echo "ERROR: Direct commits to '$BRANCH' are blocked. Create a feature or fix branch first." >&2
+  exit 1
+fi
+
+STAGED_SECRETS=$(git diff --cached --name-only | grep -E '(^|/)\.env(\..+)?$' | grep -v '\.example$' || true)
+if [[ -n "$STAGED_SECRETS" ]]; then
+  echo "ERROR: Refusing to commit environment file(s):" >&2
+  echo "$STAGED_SECRETS" >&2
+  exit 1
+fi
+
+npm run typecheck
+npm run lint

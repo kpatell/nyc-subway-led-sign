@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MSG_FILE="${1:-}"
+if [[ -z "$MSG_FILE" || ! -f "$MSG_FILE" ]]; then
+  echo "ERROR: Commit message file path is required." >&2
+  exit 1
+fi
+
+HEADER=$(sed -e '/^#/d' -e '/^[[:space:]]*$/d' "$MSG_FILE" | head -n 1 | tr -d '\r')
+
+if [[ -z "$HEADER" ]]; then
+  echo "ERROR: Empty commit message." >&2
+  exit 1
+fi
+
+if [[ "$HEADER" =~ ^Merge\  || "$HEADER" =~ ^Revert\ \" ]]; then
+  exit 0
+fi
+
+if [[ ${#HEADER} -gt 100 ]]; then
+  echo "ERROR: Commit header exceeds 100 characters (${#HEADER})." >&2
+  echo "Header: $HEADER" >&2
+  exit 1
+fi
+
+PATTERN='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9._/-]+\))?!?: .+$'
+if [[ ! "$HEADER" =~ $PATTERN ]]; then
+  cat >&2 <<'EOF'
+ERROR: Commit message must follow Conventional Commits:
+  <type>[optional (scope)][!]: <description>
+
+Allowed types: build, chore, ci, docs, feat, fix, perf, refactor, revert, style, test
+Examples:
+  feat(sign): add 23rd & 8th C/E LED board
+  fix(proxy): guard missing protobuf arrival timestamp
+  chore(ci): enforce conventional commits on pull requests
+EOF
+  echo "Received: $HEADER" >&2
+  exit 1
+fi

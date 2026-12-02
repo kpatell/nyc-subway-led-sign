@@ -1,0 +1,38 @@
+name: Bug Report
+description: Report a bug in the Chelsea 23rd St LED sign UI or MTA GTFS-RT proxy
+title: "fix: "
+labels:
+  - bug
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear description of the bug.
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Area
+      options:
+        - frontend (LED Sign UI)
+        - server (MTA GTFS-RT Proxy)
+        - ci / tooling
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Start server and frontend
+        2. Select 23rd & 8th (A30)
+        3. Observe error...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console / Server Logs
+      render: shell
