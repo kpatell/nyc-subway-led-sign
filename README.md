@@ -94,3 +94,7 @@ npm run validate
 ```
 
 Runs `server` + `frontend` TypeScript checks (`tsc --noEmit`), ESLint (`eslint .`), and production build (`vite build`). See [CONTRIBUTING.md](CONTRIBUTING.md) and [AG_VALIDATION_RULES.md](AG_VALIDATION_RULES.md) for Conventional Commits, `.githooks/`, and GitHub Actions CI details.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

@@ -9,7 +9,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "description": "MTA GTFS-Realtime protobuf proxy for Chelsea 23rd St NYC subway stations",
   "type": "module",
   "dependencies": {

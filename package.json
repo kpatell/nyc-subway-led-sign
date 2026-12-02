@@ -2,6 +2,7 @@
   "name": "nyc-subway-led-sign",
   "private": true,
   "version": "1.0.0",
+  "license": "MIT",
   "description": "Chelsea 23rd St NYC subway PA/CIS LED matrix sign & MTA GTFS-RT proxy",
   "engines": {
     "node": ">=22.0.0"
