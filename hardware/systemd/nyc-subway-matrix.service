@@ -1,0 +1,18 @@
+[Unit]
+Description=NYC Subway 128x32 HUB75 RGB LED Matrix Display
+After=network-online.target nyc-subway-proxy.service
+Wants=nyc-subway-proxy.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/home/pi/nyc-subway-led-sign
+EnvironmentFile=-/etc/default/nyc-subway-matrix
+ExecStart=/bin/sh -c 'exec /usr/bin/python3 -m hardware.main --led-rows=32 --led-cols=64 --led-chain=2 --led-gpio-mapping=adafruit-hat --led-slowdown-gpio=4 --led-brightness=${LED_BRIGHTNESS:-50} --night-brightness=${NIGHT_BRIGHTNESS:-18} --api-url=${API_URL:-http://localhost:3001/api/arrivals} --walk-a30=${WALK_A30:-4} --walk-130=${WALK_130:-3} --walk-d18=${WALK_D18:-6} --slide-seconds=${SLIDE_SECONDS:-6} ${EXTRA_MATRIX_ARGS:-}'
+KillSignal=SIGTERM
+TimeoutStopSec=5
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
