@@ -20,4 +20,5 @@ All tasks in this repository must pass every gate below before being marked comp
 - `server/` exposes `GET /api/health` and `GET /api/arrivals` grouped by `A30`, `130`, `D18` and `uptown` / `downtown`, sorted ascending in minutes.
 - `frontend/` renders the walnut-framed wide 2-row HTML5 `<canvas>` circular RGB LED matrix with 6-slide carousel (`23&8 ▲/▼`, `23&7 ▲/▼`, `23&6 ▲/▼`), Filter Mode A (`ETA >= walkTime`), and color-only ETA urgency (green/amber/white, no `"GO"` text, no `"UPTOWN"`/`"DOWNTOWN"` text in header).
 - `npm run lint` and `npm run build` exit `0`.
+- `npm run test:hardware` (`python3 -m unittest discover -s hardware/tests -v`) exits `0`, verifying `128×32` bounds/non-overlap, Filter Mode A (`minutes >= walkTime`), slack colors, `90s` `FEED OFFLINE` fallback, and day/night brightness schedules.
 - Live `server/` (`:3001`) and `frontend/` (`:5173`) run together cleanly with zero console or runtime errors.

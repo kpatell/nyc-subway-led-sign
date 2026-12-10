@@ -93,7 +93,38 @@ npm run dev:frontend
 npm run validate
 ```
 
-Runs `server` + `frontend` TypeScript checks (`tsc --noEmit`), ESLint (`eslint .`), and production build (`vite build`). See [CONTRIBUTING.md](CONTRIBUTING.md) and [AG_VALIDATION_RULES.md](AG_VALIDATION_RULES.md) for Conventional Commits, `.githooks/`, and GitHub Actions CI details.
+Runs `server` + `frontend` TypeScript checks (`tsc --noEmit`), ESLint (`eslint .`), production build (`vite build`), and Python hardware unit tests (`npm run test:hardware`). See [CONTRIBUTING.md](CONTRIBUTING.md) and [AG_VALIDATION_RULES.md](AG_VALIDATION_RULES.md) for Conventional Commits, `.githooks/`, and GitHub Actions CI details.
+
+## Phase 2: Raspberry Pi 4 + HUB75 Hardware Setup
+
+The `hardware/` package renders directly onto **two chained `64×32` P5 HUB75 panels (`128×32`)** driven by a Raspberry Pi 4 + Adafruit RGB Matrix Bonnet (`adafruit-hat`) via `rpi-rgb-led-matrix` (`SwapOnVSync`).
+
+### Desk Testing
+
+Start `server/` (`http://localhost:3001`) and test the matrix driver:
+
+```bash
+# Terminal ASCII check (no GPIO required)
+python3 -m hardware.main --dry-run --once --ascii
+
+# Physical panel desk test (fixed 50% brightness)
+sudo python3 -m hardware.main \
+  --led-rows=32 --led-cols=64 --led-chain=2 \
+  --led-gpio-mapping=adafruit-hat --led-slowdown-gpio=4 \
+  --led-brightness=50 --fixed-brightness
+```
+
+### Persistent `systemd` Services (Auto-Start on Boot)
+
+Install both `nyc-subway-proxy.service` and `nyc-subway-matrix.service`:
+
+```bash
+sudo ./hardware/install-services.sh
+```
+
+- Tune walk buffers, day/night PWM brightness (`LED_BRIGHTNESS=50`, `NIGHT_BRIGHTNESS=18` from `22:00–07:00 America/New_York`), or slide timing in `/etc/default/nyc-subway-matrix` (seeded from [hardware/matrix.env.example](hardware/matrix.env.example)).
+- Monitor logs: `journalctl -u nyc-subway-proxy -u nyc-subway-matrix -f`
+- If `/api/arrivals` fails or data exceeds `90s` old (`monotonic` clock), the panels display `FEED OFFLINE` until the proxy recovers.
 
 ## License
 
