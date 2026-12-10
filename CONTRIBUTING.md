@@ -5,6 +5,7 @@
 - Never commit directly to `main`. Create a descriptive branch (`feat/...`, `fix/...`, `chore/...`, `docs/...`).
 - Keep pull requests focused and ensure all checks in GitHub Actions CI pass before merging.
 - Use the PR template checklist and title PRs using Conventional Commits.
+- Pull requests opened by `dependabot[bot]` automatically enable squash auto-merge via `.github/workflows/dependabot-auto-merge.yml` and merge as soon as all required CI checks pass.
 
 ## Conventional Commits
 
